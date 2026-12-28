@@ -69,7 +69,7 @@ The app reads columns by header name, keeps columns it does not know about, keep
 |---|---|
 | Artist, Album | Rows are grouped by exact artist name. |
 | Year | Always 2026. |
-| Genre | Dropdown. Current list: Black Metal, Death & Doom, Sludge, Stoner & Psych, Prog & Tech, Trad & Thrash, Hardcore & Punk. |
+| Genre | Dropdown. Current list: Black Metal, Death Metal, Doom, Sludge & Post-Metal, Stoner & Psych, Trad & Thrash, Prog & Tech, Hardcore & Punk, Outer Limits. |
 | Type | LP, EP, Split, Demo, Live, Archival, Reissue, Soundtrack, Single. |
 | Top 9 | `Yes` or blank. Once you use ranking this is written for you: `Yes` for ranks 1 to 9, blank otherwise. |
 | Rank | Optional. 1 to N across all ranked albums, blank means unranked. The column is added the first time you rank something (an older "Top 9 Rank" column is recognised too). Albums already marked Top 9 are used to seed the ranking. |
@@ -86,7 +86,7 @@ The app reads columns by header name, keeps columns it does not know about, keep
 
 **What appears on the published page:** a row appears once it has a Sentence, a Genre, and a Type of LP, EP, or blank (blank counts as LP). Split, Demo, Live, Archival, Reissue, Soundtrack, and Single rows stay in the CSV, but are not shown and not counted.
 
-**To change the genres:** edit the `GENRES` list near the top of the script in `index.html`. Any genre that appears in the CSV but not in that list is added to the dropdown and the picks review automatically. The page styling and anchors (`black`, `doom`, `sludge`, `stoner`, `prog`, `trad`, `hardcore`) will need the same change.
+**To change the genres:** edit the `GENRES` list near the top of the script in `index.html`. Any genre that appears in the CSV but not in that list is added to the dropdown and the picks review automatically. The page styling and anchors (`black`, `death`, `doom`, `sludge`, `stoner`, `trad`, `prog`, `hardcore`, `outer`) will need the same change.
 
 **How the 182 rows got there:** imported on 2026-10-02 from the Apple Music playlist "The Year in METAL" (library XML export), collapsed to one row per album, with first-pass genres filled in for 106 albums.
 
@@ -100,7 +100,7 @@ Files: `all-in-body.html` and `all-in.css` (suggested location in this repo: `wo
 
 **Layout**
 
-- **Genre Picks strip:** one cover tile per genre, a red Top 9 badge where the pick is also a Top 9, and click to jump to the section. Seven tiles across when wide, 4 + 3 in a narrow column, a swipe row on phones.
+- **Genre Picks strip:** one cover tile per genre, a red Top 9 badge where the pick is also a Top 9, and click to jump to the section. Nine tiles across when wide, wrapped in a narrow column, a swipe row on phones.
 - **Jump bar:** sticky, one link per genre. Its offset below the theme's sticky nav is the `--stick` variable at the top of the CSS (28px by default, and +32px when the WordPress admin bar is showing). Set it to 0 if the theme nav is not sticky.
 - **Genre sections:** A to Z by artist (ignoring "The" and "A"), two cards across when the column is wide and one when narrow. The layout responds to the width of its box, not the screen, using container queries.
 - **Show all toggle:** the first 10 cards in a genre are visible, and the rest sit behind "Show all N." It is a plain `<details>` element, with no JavaScript.
@@ -121,7 +121,7 @@ Files: `all-in-body.html` and `all-in.css` (suggested location in this repo: `wo
 1. **Build page button** in the logger: reads the same CSV, applies the display rules above, and copies the HTML for WordPress, including Write-up links and the 10-card toggle.
 2. **Top 9 post:** the short companion post, reusing the same styling and linking to the All-In post.
 3. **Match the theme** on the draft page.
-4. **Revisit the genre list** (planned for last).
+4. ~~Revisit the genre list~~ Done: nine genres. The page CSS and HTML still need them.
 5. **Clean up** Listen URLs and covers.
 
 ## Decisions so far
