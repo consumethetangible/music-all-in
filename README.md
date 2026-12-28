@@ -69,7 +69,7 @@ The app reads columns by header name, keeps columns it does not know about, keep
 |---|---|
 | Artist, Album | Rows are grouped by exact artist name. |
 | Year | Always 2026. |
-| Genre | Dropdown. Current list: Black Metal, Death Metal, Doom, Sludge & Post-Metal, Stoner & Psych, Trad & Thrash, Prog & Tech, Hardcore & Punk, Outer Limits. |
+| Genre | Dropdown. Current list: Black Metal; Death Metal; Thrash & Speed; Heavy & Power; Stoner & Psych; Doom, Sludge & Post-Metal; Progressive; Metalcore & Hardcore; Outer Limits. |
 | Type | LP, EP, Split, Demo, Live, Archival, Reissue, Soundtrack, Single. |
 | Top 9 | `Yes` or blank. Once you use ranking this is written for you: `Yes` for ranks 1 to 9, blank otherwise. |
 | Rank | Optional. 1 to N across all ranked albums, blank means unranked. The column is added the first time you rank something (an older "Top 9 Rank" column is recognised too). Albums already marked Top 9 are used to seed the ranking. |
@@ -86,7 +86,7 @@ The app reads columns by header name, keeps columns it does not know about, keep
 
 **What appears on the published page:** a row appears once it has a Sentence, a Genre, and a Type of LP, EP, or blank (blank counts as LP). Split, Demo, Live, Archival, Reissue, Soundtrack, and Single rows stay in the CSV, but are not shown and not counted.
 
-**To change the genres:** edit the `GENRES` list near the top of the script in `index.html`. Any genre that appears in the CSV but not in that list is added to the dropdown and the picks review automatically. The page styling and anchors (`black`, `death`, `doom`, `sludge`, `stoner`, `trad`, `prog`, `hardcore`, `outer`) will need the same change.
+**To change the genres:** edit the `GENRES` list near the top of the script in `index.html`. Any genre that appears in the CSV but not in that list is added to the dropdown and the picks review automatically. The page styling and anchors (`black`, `death`, `thrash`, `heavy`, `stoner`, `doom`, `prog`, `hardcore`, `outer`) will need the same change.
 
 **How the 182 rows got there:** imported on 2026-10-02 from the Apple Music playlist "The Year in METAL" (library XML export), collapsed to one row per album, with first-pass genres filled in for 106 albums.
 
