@@ -56,6 +56,7 @@ The token is kept in that browser's local storage and can touch only the one pri
 - **Progress chips** along the top show Written, Ranked, Top 9, and Picks, and turn red when something is wrong (more than 9, or two picks in one genre). Two more sit at the end: **Rated** (albums with a rating; hover for the Oof!/Okay.../Oh, My!/OMFG! breakdown, tap to see what is still unrated) and **Physical** (albums you own; tap to filter). The row scrolls sideways when it is wider than the screen.
 - **Review sheet** (tap the Top 9 or Picks chip, or "See the list" on a card): the current Top 9 as a wall of covers with open slots, and the picks by genre. Each row has Open (jump to that album) and Clear (remove the flag and save). The Top 9 here is read-only and follows the ranking. Use "Edit the full ranking" to change it.
 - **Saving:** about two seconds after you stop typing, and immediately when you switch away from the app. Commit messages name the artist, for example "Update Mastodon."
+- **Two next buttons:** the top one steps through whichever filter is highlighted (in Ranked, to the next rank; elsewhere, to the next artist in the list, honoring the search box) and loops at the end. The bottom one is still **Next to write**, as is Ctrl/Cmd + Enter.
 - **If two devices edit at once,** the app stops and asks whether to load the latest or overwrite. It never overwrites silently.
 - **Offline:** the edit stays on screen with a Try again button.
 - **Menu:** reload from GitHub, download a copy of the CSV, connection settings, forget this device.

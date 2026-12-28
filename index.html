@@ -238,7 +238,7 @@ body[data-picks="off"] [data-pill="pick"],body[data-picks="off"] .mk.pick,body[d
 .fnote{margin:10px 0 0;font-size:13px;color:var(--mute)} .fnote a{color:var(--amber)}
 .subrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 22px;max-width:1020px}
 .subrow .sub{margin:0}
-.nextbtn{min-height:42px}
+.nextbtn,.stepbtn{min-height:42px}
 button.nextbtn.bottom{width:100%;max-width:1020px;min-height:50px;font-size:16px}
 .wall{max-width:640px}
 .cvwrap{position:relative}
@@ -570,7 +570,7 @@ dialog#sd.notes .sdnote{display:block}
   const DEFAULT_HEADER = ['Artist','Album','Year','Genre','Type','Top 9','Top 9 Rank','Genre Pick','Sentence','Listen URL','Cover URL','Write-up URL','Date Added','Release Date','Label','Rating','Physical Copy'];
   const SETTINGS_FILE = 'all-in-lists.json';
   let listCfg = DEFAULT_LIST(), allCfg = {};
-  let selected = null, shown = [], hi = -1, filter = 'all';
+  let selected = null, shown = [], hi = -1, filter = 'all', curAlbum = null;
   let saveTimer = null, saving = false, saveAgain = false, dirty = false, pushed = false;
   const touched = new Set();
   class Conflict extends Error {}
@@ -946,6 +946,7 @@ dialog#sd.notes .sdnote{display:block}
     }
     if (hi >= shown.length) hi = shown.length - 1;
     listEl.replaceChildren(...els);
+    refreshStep();
     if (hi >= 0) listEl.querySelector('button.hi')?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -1061,7 +1062,7 @@ dialog#sd.notes .sdnote{display:block}
   function choose(s) {
     if (!s) return;
     if (s.rk != null || s.unr != null) {
-      const i = s.rk ?? s.unr; selected = val(i, 'artist').trim(); if (isNarrow()) { q.value = ''; hi = -1; }
+      const i = s.rk ?? s.unr; curAlbum = i; selected = val(i, 'artist').trim(); if (isNarrow()) { q.value = ''; hi = -1; }
       renderList(); renderEditor(); enterEditor();
       const el = editor.querySelector(`.album[data-row="${i}"]`); if (el) { el.scrollIntoView({ block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
       return;
@@ -1238,6 +1239,7 @@ dialog#sd.notes .sdnote{display:block}
     return null;
   }
   function refreshNext() {
+    refreshStep();
     const gs = groups(), g = nextToWrite(), left = gs.filter(x => x.artist !== selected && hasGap(x)).length, total = gs.filter(hasGap).length;
     editor.querySelectorAll('.nextbtn').forEach(b => { b.disabled = !g; b.textContent = g ? `Next to write → (${left} left)` : total ? 'Last one to write' : '🎉 All written'; });
   }
@@ -1247,6 +1249,39 @@ dialog#sd.notes .sdnote{display:block}
     listEl.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
     const i = g.idx.find(j => !val(j, 'sentence').trim()); editor.querySelector(`#r${i}-sentence`)?.focus({ preventScroll: true });
   }
+  /* ---------- top button: step through whatever filter is highlighted ---------- */
+  const STEP_LABEL = { all: 'Next', ranked: 'Next ranked', new: 'Next new', towrite: 'Next to write', nolink: 'Next needs link', nocover: 'Next needs cover', top9: 'Next Top 9', picks: 'Next pick', physical: 'Next physical', unrated: 'Next unrated', omfg: 'Next OMFG!' };
+  function stepTarget() {
+    if (selected == null) return null;
+    const term = fold(q.value.trim());
+    if (filter === 'ranked') {
+      const list = rankedOrder().filter(i => !term || fold(val(i, 'artist')).includes(term) || fold(val(i, 'album')).includes(term));
+      const mine = i => i != null && rows[i] && val(i, 'artist').trim() === selected;
+      const cur = mine(curAlbum) && list.includes(curAlbum) ? curAlbum : list.find(mine);
+      const i = list[(list.indexOf(cur) + 1) % list.length];
+      return i == null || i === cur ? null : { rk: i };
+    }
+    const gs = groups(), n = gs.length, at = gs.findIndex(g => g.artist === selected);
+    for (let k = 1; k <= n; k++) {
+      const g = gs[(at + k) % n];
+      if (g.artist !== selected && filterFn[filter](g) && (!term || fold(g.artist).includes(term) || g.idx.some(i => fold(val(i, 'album')).includes(term)))) return { g };
+    }
+    return null;
+  }
+  function refreshStep() {
+    const b = editor.querySelector('.stepbtn'); if (!b) return;
+    b.disabled = !stepTarget(); b.textContent = `${STEP_LABEL[filter] || 'Next'} \u2192`;
+  }
+  function goStep() {
+    const s = stepTarget(); if (!s) return;
+    if (s.g) { selected = s.g.artist; renderList(); renderEditor(); enterEditor(); editor.scrollTop = 0; }
+    else choose(s);
+    listEl.querySelector(s.g ? '[aria-current="true"]' : `[data-row="${s.rk}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+  const stepBtn = () => h('button', { type: 'button', class: 'primary stepbtn', onclick: goStep, title: 'Goes to the next one in the highlighted list' });
+  /* the album being worked on, so Next ranked carries on from it */
+  const noteAlbum = e => { const a = e.target.closest('.album'); if (a) { curAlbum = +a.dataset.row; refreshStep(); } };
+  editor.addEventListener('focusin', noteAlbum); editor.addEventListener('click', noteAlbum);
   const nextBtn = bottom => h('button', { type: 'button', class: 'primary nextbtn' + (bottom ? ' bottom' : ''), onclick: goNext, title: 'Ctrl or Cmd + Enter in the sentence box does this too' });
   function renderEditor() {
     if (selected == null) {
@@ -1259,7 +1294,7 @@ dialog#sd.notes .sdnote{display:block}
     const idx = rows.map((_, i) => i).filter(i => val(i, 'artist').trim() === selected);
     editor.replaceChildren(
       h('h2', { class: 'artist-h', text: selected }),
-      h('div', { class: 'subrow' }, h('p', { class: 'sub', text: `${idx.length} album${idx.length === 1 ? '' : 's'} in the list` }), nextBtn(false)),
+      h('div', { class: 'subrow' }, h('p', { class: 'sub', text: `${idx.length} album${idx.length === 1 ? '' : 's'} in the list` }), stepBtn()),
       ...idx.map(card),
       h('button', { class: 'addrow', type: 'button', text: `Add another album by ${selected}`, onclick: () => {
         const i = addRow(selected); touched.add(selected); markDirty(); renderEditor(); renderList(); focusAlbum(i); refreshStats(); } }),
